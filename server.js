@@ -5,11 +5,22 @@ const cors = require('cors');
 
 const app = express();
 
+// FRONTEND_URL can hold a single URL or a comma-separated list, e.g.:
+// https://histeel.in,https://www.histeel.in,https://histeel-frontend-sooty.vercel.app
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:8080',
+  ...(process.env.FRONTEND_URL || '').split(',').map((s) => s.trim()),
+].filter(Boolean);
+
 app.use(cors({
-  origin: [
-    'http://localhost:5173',
-    process.env.FRONTEND_URL,
-  ].filter(Boolean),
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`CORS blocked for origin: ${origin}`));
+    }
+  },
   credentials: true,
 }));
 app.use(express.json());
